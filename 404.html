@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finding the page…</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #111; color: #ddd; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  main { max-width: 32rem; padding: 1.5rem; text-align: center; }
+  a { color: #8cf; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">Finding the page…</p>
+</main>
+<script>
+// GitHub Pages paths are case-sensitive and do not follow repository renames.
+// This page catches every missing path on ranbo-codez.github.io, asks GitHub
+// which repository the first folder name belongs to now (the API matches names
+// in any case and follows renames), and sends the visitor to the right address.
+(function () {
+  var OWNER = 'Ranbo-codez';
+  var KNOWN = { chaipi: 'ChAIpi' };            // used if the GitHub API can't be reached
+  var parts = location.pathname.split('/');
+  var first = parts[1] || '';
+  var rest = parts.slice(2).join('/');
+  var msg = document.getElementById('msg');
+
+  function go(name) {
+    if (!name || name === first) return notFound();
+    location.replace('/' + name + '/' + rest + location.search + location.hash);
+  }
+  function notFound() {
+    document.title = 'Page not found';
+    msg.innerHTML = 'This page does not exist. If you were looking for the ChAIpi emulator, ' +
+      'it is at <a href="/' + KNOWN.chaipi + '/">ranbo-codez.github.io/' + KNOWN.chaipi + '/</a>.';
+  }
+  if (!first || !/^[A-Za-z0-9._-]+$/.test(first)) return notFound();
+
+  fetch('https://api.github.com/repos/' + OWNER + '/' + encodeURIComponent(first))
+    .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+    .then(function (repo) { go(repo.has_pages ? repo.name : null); })
+    .catch(function () { go(KNOWN[first.toLowerCase()]); });
+})();
+</script>
+</body>
+</html>
